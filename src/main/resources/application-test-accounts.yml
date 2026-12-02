@@ -1,0 +1,3 @@
+# Explicit local mode for creating accounts with readable database passwords.
+server:
+  address: 127.0.0.1

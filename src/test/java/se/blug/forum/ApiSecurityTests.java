@@ -61,6 +61,24 @@ class ApiSecurityTests {
             .param("username", u.getUsername()).param("password", "test-password"))
             .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
     }
+    @Test void webLoginRegistrationAndRoleSpecificDashboard() throws Exception {
+        mvc.perform(get("/dashboard")).andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/login")).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"register-form\"")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"login-form\"")));
+        mvc.perform(get("/js/forum.js")).andExpect(status().isOk());
+        MockHttpSession memberSession = login(owner);
+        mvc.perform(get("/dashboard").session(memberSession)).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("Member")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"reply-form\"")))
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("id=\"admin-controls\""))));
+        mvc.perform(get("/login").session(memberSession)).andExpect(redirectedUrl("/dashboard"));
+        mvc.perform(get("/dashboard").session(login(admin))).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"admin-controls\"")));
+        mvc.perform(post("/api/auth/logout").session(memberSession).with(csrf())).andExpect(status().isNoContent());
+        assertTrue(memberSession.isInvalid());
+    }
     @Test void publicReadsAndProtectedWrites() throws Exception {
         mvc.perform(get("/login")).andExpect(status().isOk());
         mvc.perform(get("/api/forums")).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("password"))));

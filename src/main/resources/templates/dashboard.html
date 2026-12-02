@@ -1,47 +1,18 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blug Forum Dashboard</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
-<body>
-    <div class="container">
-        <header class="title-box">
-            <h1>Blug Forum</h1>
-            <p>Share your thoughts, connect with others.</p>
-        </header>
-
-        <section class="create-post-section">
-            <h2>Create a New Post</h2>
-            <form th:action="@{/posts}" method="post">
-                <input type="text" name="title" placeholder="Post Title" required>
-                <textarea name="content" placeholder="What's on your mind?" required></textarea>
-                <button type="submit" class="btn-primary">Post</button>
-            </form>
-            
-            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--primary-pink);">
-                <p style="margin-bottom: 10px; color: var(--dark-pink); font-weight: 500;">Quick Actions:</p>
-                <form th:action="@{/posts/welcome-linus}" method="post">
-                    <button type="submit" class="btn-primary" style="background-color: #ff1493; width: 100%;">
-                        ✨ Skapa Välkomstmeddelande till Linus
-                    </button>
-                </form>
-            </div>
-        </section>
-
-        <section class="posts-section">
-            <h2>All Posts</h2>
-            <div th:if="${success}" class="alert success" th:text="${success}"></div>
-            <div class="posts-grid">
-                <div th:each="post : ${posts}" class="post-card">
-                    <h3 th:text="${post.name}">Post Title</h3>
-                    <p th:text="${post.content}">Post content goes here...</p>
-                    <small th:text="${#temporals.format(post.createdAt, 'dd-MM-yyyy HH:mm')}">Date</small>
-                </div>
-            </div>
-        </section>
-    </div>
-</body>
-</html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Blug Forum</title><link rel="stylesheet" th:href="@{/css/style.css}"><script defer th:src="@{/js/forum.js}"></script></head>
+<body><main class="container"><header class="title-box"><h1>Blug Forum</h1><p>Share your thoughts, connect with others.</p>
+<p>Signed in as <strong th:text="${account.username}"></strong> · <span th:text="${isAdmin ? 'Administrator' : 'Member'}"></span></p>
+<form id="logout-form" th:action="@{/api/auth/logout}" method="post"><button class="btn-primary">Sign out</button></form></header>
+<p id="status" role="status" aria-live="polite"></p>
+<section class="create-post-section"><h2>Create a forum</h2><form id="forum-form" th:action="@{/api/forums}" method="post">
+<label for="forum-name">Name</label><input id="forum-name" name="name" type="text" maxlength="200" required>
+<label for="description">Description</label><textarea id="description" name="description" maxlength="2000"></textarea><button class="btn-primary">Create forum</button></form></section>
+<section class="posts-section"><h2>Forums and discussions</h2><div id="forums"></div></section>
+<section id="discussion" class="posts-section" hidden><h2 id="thread-title"></h2><p id="thread-content"></p><div id="replies"></div>
+<form id="reply-form"><label for="reply">Your reply</label><textarea id="reply" name="content" maxlength="20000" required></textarea><button class="btn-primary">Post reply</button></form></section>
+<section th:if="${isAdmin}" id="admin-controls" class="posts-section"><h2>Administration</h2><p>Block or restore an account or content by ID. Content IDs appear beside each item.</p>
+<form id="admin-form"><label for="resource">Resource</label><select id="resource" name="resource"><option value="users">User</option><option value="forums">Forum</option><option value="threads">Thread</option><option value="posts">Reply</option></select>
+<label for="resource-id">ID</label><input id="resource-id" name="id" type="number" min="1" required>
+<label for="action">Action</label><select id="action" name="action"><option value="block">Block</option><option value="restore">Restore</option></select><button class="btn-primary">Apply</button></form></section>
+<noscript>Please enable JavaScript to read and write discussions.</noscript></main></body></html>

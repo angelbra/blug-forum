@@ -15,11 +15,19 @@ import se.blug.forum.service.ForumService;
 public class WebController {
     private final ForumService service;
     private final CurrentUser currentUser;
+    private final org.springframework.core.env.Environment environment;
+    @GetMapping("/login")
+    public String login(Authentication auth, Model model) {
+        model.addAttribute("testAccounts", environment.matchesProfiles("test-accounts"));
+        return auth != null && auth.isAuthenticated() ? "redirect:/dashboard" : "login";
+    }
     @GetMapping("/")
     public String home() { return "redirect:/dashboard"; }
     @GetMapping("/dashboard")
     public String dashboard(Model model, Authentication auth) {
-        currentUser.require(auth);
+        var user = currentUser.require(auth);
+        model.addAttribute("account", user);
+        model.addAttribute("isAdmin", service.admin(user));
         model.addAttribute("posts", service.forums()); model.addAttribute("newPost", new Forum()); return "dashboard";
     }
     @PostMapping("/posts")
